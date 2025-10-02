@@ -1,0 +1,10 @@
+# Paste your Discord webhook URL below:
+webhook_url: "https://discord.com/api/webhooks/XXXX/XXXX"
+
+# Message templates. Available variables: {player}, {uuid}
+join_message: "✅ **{player}** joined the server."
+leave_message: "❌ **{player}** left the server."
+
+# Optional: show name as the webhook username
+webhook_username: "Minecraft Alerts"
+webhook_avatar_url: ""  # e.g. https://example.com/avatar.png
