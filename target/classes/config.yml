@@ -1,10 +1,27 @@
-# Paste your Discord webhook URL below:
+# Discord Webhook settings
 webhook_url: "https://discord.com/api/webhooks/XXXX/XXXX"
 
-# Message templates. Available variables: {player}, {uuid}
-join_message: "✅ **{player}** joined the server."
-leave_message: "❌ **{player}** left the server."
+# Message templates. Vars: {player}, {uuid}
+join_message: "✅ **{player}** joined the game."
+leave_message: "❌ **{player}** left the game."
 
-# Optional: show name as the webhook username
-webhook_username: "Minecraft Alerts"
-webhook_avatar_url: ""  # e.g. https://example.com/avatar.png
+# Optional webhook display
+webhook_username: "Friendly Enderman"
+webhook_avatar_url: ""
+
+# Use Discord embed instead of plain content
+use_embed: false
+embed_title_join: "Player Joined"
+embed_title_leave: "Player Left"
+embed_color_join: 65280
+embed_color_leave: 16711680
+
+# === Event toggles (enable/disable) ===
+events:
+  on_join: true
+  on_leave: true
+  on_death: true
+  on_advancement: true
+  # If true, only send death messages when a player kills another player (PvP).
+  # If false, send ALL deaths (PvP, mobs, fall damage, etc.)
+  pvp_only_death: false

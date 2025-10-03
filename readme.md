@@ -52,6 +52,8 @@ After first run, a config file is generated at: plugins/JoinLeaveWebhook/config.
 
 ---
 
+You can also enable/disable the event in the config file.
+
 ## 🧪 Quick Start
 
 1. **Create a Discord Webhook**  
