@@ -40,8 +40,8 @@ After first run, a config file is generated at: plugins/JoinLeaveWebhook/config.
 | `webhook_url` | string | `""` | Your Discord **webhook URL**. Required. |
 | `join_message` | string | `✅ **{player}** joined the server.` | Plain text template. Vars: `{player}`, `{uuid}` |
 | `leave_message` | string | `❌ **{player}** left the server.` | Plain text template. Vars: `{player}`, `{uuid}` |
-| `webhook_username` | string | `Minecraft Alerts` | Display name for the webhook sender |
-| `webhook_avatar_url` | string | `""` | Optional avatar URL for the webhook sender |
+| `webhook_username` | string | `Minecraft Alerts` | Display name for the webhook sender. Vars: `{player}`, `{uuid}` |
+| `webhook_avatar_url` | string | `""` | Optional avatar URL for the webhook sender. Vars: `{player}`, `{uuid}` |
 | `use_embed` | boolean | `false` | Send as a Discord **embed** instead of plain content |
 | `embed_title_join` | string | `Player Joined` | Embed title for joins |
 | `embed_title_leave` | string | `Player Left` | Embed title for leaves |
