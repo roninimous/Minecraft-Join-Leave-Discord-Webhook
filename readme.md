@@ -38,21 +38,31 @@ After first run, a config file is generated at: plugins/JoinLeaveWebhook/config.
 | Key | Type | Default | Description |
 |---|---|---:|---|
 | `webhook_url` | string | `""` | Your Discord **webhook URL**. Required. |
-| `join_message` | string | `✅ **{player}** joined the server.` | Plain text template. Vars: `{player}`, `{uuid}` |
-| `leave_message` | string | `❌ **{player}** left the server.` | Plain text template. Vars: `{player}`, `{uuid}` |
-| `webhook_username` | string | `Minecraft Alerts` | Display name for the webhook sender |
-| `webhook_avatar_url` | string | `""` | Optional avatar URL for the webhook sender |
+| `join_message` | string | `✅ **{player}** joined the server.` | Player join template. Vars: `{player}`, `{uuid}` |
+| `leave_message` | string | `❌ **{player}** left the server.` | Player leave template. Vars: `{player}`, `{uuid}` |
+| `death_message_prefix` | string | `💀 ` | Player death prefix. |
+| `death_message_player` | string | `**{player}**` | Player death name template. Vars: `{player}`, `{uuid}` |
+| `advancement_message` | string | `🎉 **{player}** made the advancement **{content}**.` | Player advancement template. Vars: `{player}`, `{uuid}` |
+| `webhook_username` | string | `Minecraft Alerts` | Display name for the webhook sender. Vars: `{player}`, `{uuid}` |
+| `webhook_avatar_url` | string | `""` | Optional avatar URL for the webhook sender. Vars: `{player}`, `{uuid}` |
 | `use_embed` | boolean | `false` | Send as a Discord **embed** instead of plain content |
 | `embed_title_join` | string | `Player Joined` | Embed title for joins |
 | `embed_title_leave` | string | `Player Left` | Embed title for leaves |
+| `embed_title_death` | string | `Player Died` | Embed title for deaths |
+| `embed_title_advancement` | string | `Player Advancement` | Embed title for advancements |
 | `embed_color_join` | int | `65280` | Embed color (decimal RGB, e.g. `65280` = `0x00FF00`) |
 | `embed_color_leave` | int | `16711680` | Embed color (decimal RGB, e.g. `16711680` = `0xFF0000`) |
+| `embed_color_death` | int | `0` | Embed color (decimal RGB, e.g. `0` = `0x000000`) |
+| `embed_color_leave` | int | `255` | Embed color (decimal RGB, e.g. `16711680` = `0x0000FF`) |
+| `events.on_join` | boolean | `true` | Toggle join events |
+| `events.on_leave` | boolean | `true` | Toggle leave events |
+| `events.on_death` | boolean | `true` | Toggle death events |
+| `events.on_advancement` | boolean | `true` | Toggle advancement events |
+| `events.pvp_only_death` | boolean | `true` | Send only pvp death messages |
 
 > Treat `webhook_url` like a **password**. Do not commit it to git.
 
 ---
-
-You can also enable/disable the event in the config file.
 
 ## 🧪 Quick Start
 

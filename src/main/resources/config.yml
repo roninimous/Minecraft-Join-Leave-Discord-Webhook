@@ -4,17 +4,24 @@ webhook_url: "https://discord.com/api/webhooks/XXXX/XXXX"
 # Message templates. Vars: {player}, {uuid}
 join_message: "✅ **{player}** joined the game."
 leave_message: "❌ **{player}** left the game."
+death_message_prefix: "💀 "
+death_message_player: "**{player}**"
+advancement_message: "🎉 **{player}** made the advancement **{content}**."
 
 # Optional webhook display
-webhook_username: "Friendly Enderman"
+webhook_username: "Minecraft Alerts"
 webhook_avatar_url: ""
 
 # Use Discord embed instead of plain content
-use_embed: false
+use_embed: true
 embed_title_join: "Player Joined"
 embed_title_leave: "Player Left"
+embed_title_death: "Player Died"
+embed_title_advancement: "Player Advancement"
 embed_color_join: 65280
 embed_color_leave: 16711680
+embed_color_death: 0
+embed_color_advancement: 255
 
 # === Event toggles (enable/disable) ===
 events:
