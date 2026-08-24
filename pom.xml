@@ -3,10 +3,11 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>dev.roninimous</groupId>
   <artifactId>JoinLeaveWebhook</artifactId>
-  <version>1.0.0</version>
+  <version>1.1.0</version>
   <properties>
-    <maven.compiler.source>17</maven.compiler.source>
-    <maven.compiler.target>17</maven.compiler.target>
+    <!-- Paper 26.1+ runs on Java 25, and paper-api is compiled for it. -->
+    <maven.compiler.release>25</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
   </properties>
   <repositories>
     <repository>
@@ -18,14 +19,30 @@
     <dependency>
       <groupId>io.papermc.paper</groupId>
       <artifactId>paper-api</artifactId>
-      <version>1.21.9-R0.1-SNAPSHOT</version>
+      <!-- New Paper scheme since 26.1: {mcVersion}.build.{build}-{status} (no more -R0.1-SNAPSHOT) -->
+      <version>26.2.build.116-stable</version>
       <scope>provided</scope>
     </dependency>
   </dependencies>
   <build>
+    <!-- Filtering lets plugin.yml pull its version straight from this POM. -->
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+        <filtering>true</filtering>
+      </resource>
+    </resources>
     <plugins>
-      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId></plugin>
-      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-jar-plugin</artifactId></plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.15.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <version>3.5.1</version>
+      </plugin>
     </plugins>
   </build>
 </project>

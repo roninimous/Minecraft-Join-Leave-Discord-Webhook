@@ -1,5 +1,6 @@
 package dev.roninimous.joinleavewebhook;
 
+import io.papermc.paper.advancement.AdvancementDisplay;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.event.EventHandler;
@@ -16,9 +17,12 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
 public class JoinLeaveWebhook extends JavaPlugin implements Listener {
+    private static final PlainTextComponentSerializer PLAIN = PlainTextComponentSerializer.plainText();
+
     private HttpClient http;
     private String webhookUrl;
     private String joinTemplate;
@@ -74,6 +78,15 @@ public class JoinLeaveWebhook extends JavaPlugin implements Listener {
                 ", adv=" + evAdvancement + ", pvpOnlyDeath=" + pvpOnlyDeath);
     }
 
+    @Override
+    public void onDisable() {
+        // HttpClient owns selector/executor threads; release them so reloads don't leak.
+        if (http != null) {
+            http.close();
+            http = null;
+        }
+    }
+
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         if (!evJoin) return;
@@ -95,8 +108,12 @@ public class JoinLeaveWebhook extends JavaPlugin implements Listener {
         // If pvpOnlyDeath==true, only send when killer is a player
         if (pvpOnlyDeath && e.getEntity().getKiller() == null) return;
 
-        String msg = e.getDeathMessage(); // already nicely formatted by the server
-        if (msg != null && !msg.isBlank()) {
+        // deathMessage() is the component the server broadcasts; null when suppressed.
+        Component deathMessage = e.deathMessage();
+        if (deathMessage == null) return;
+
+        String msg = PLAIN.serialize(deathMessage);
+        if (!msg.isBlank()) {
             post(buildPayload("☠️ " + escapeDiscordMentions(msg), false));
         }
     }
@@ -105,15 +122,13 @@ public class JoinLeaveWebhook extends JavaPlugin implements Listener {
     public void onAdvancement(PlayerAdvancementDoneEvent e) {
         if (!evAdvancement) return;
 
-        // Filter out recipe advancements (no display component)
-        if (e.getAdvancement().getDisplay() == null) return;
+        // Recipe unlocks have no display; hidden and root advancements never announce to chat.
+        AdvancementDisplay display = e.getAdvancement().getDisplay();
+        if (display == null || !display.doesAnnounceToChat()) return;
 
-        // Human-readable title from the Advancement display (Adventure component)
-        String title = PlainTextComponentSerializer.plainText().serialize(
-                e.getAdvancement().getDisplay().title()
-        );
+        String title  = PLAIN.serialize(display.title());
         String player = e.getPlayer().getName();
-        String msg = "🎉 " + player + " has made the advancement **" + title + "**!";
+        String msg = "🎉 " + player + " has made the advancement **" + escapeDiscordMentions(title) + "**!";
         post(buildPayload(msg, true));
     }
 
@@ -152,21 +167,36 @@ public class JoinLeaveWebhook extends JavaPlugin implements Listener {
     }
 
     private String escapeJson(String s) {
-        return s.replace("\\", "\\\\")
-                .replace("\"", "\\\"")
-                .replace("\n", "\\n")
-                .replace("\r", "\\r");
+        StringBuilder sb = new StringBuilder(s.length() + 16);
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            switch (c) {
+                case '\\' -> sb.append("\\\\");
+                case '"' -> sb.append("\\\"");
+                case '\n' -> sb.append("\\n");
+                case '\r' -> sb.append("\\r");
+                case '\t' -> sb.append("\\t");
+                default -> {
+                    // Any other control char would make the JSON invalid.
+                    if (c < 0x20) sb.append(String.format("\\u%04x", (int) c));
+                    else sb.append(c);
+                }
+            }
+        }
+        return sb.toString();
     }
 
     private String nullToEmpty(String s) { return (s == null) ? "" : s; }
 
     private void post(String json) {
+        HttpClient client = http;
+        if (client == null) return;
         try {
             HttpRequest req = HttpRequest.newBuilder(URI.create(webhookUrl))
                     .header("Content-Type", "application/json; charset=utf-8")
                     .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8))
                     .build();
-            http.sendAsync(req, HttpResponse.BodyHandlers.discarding())
+            client.sendAsync(req, HttpResponse.BodyHandlers.discarding())
                 .exceptionally(ex -> { getLogger().warning("Webhook error: " + ex.getMessage()); return null; });
         } catch (Exception ex) {
             getLogger().warning("Failed to send webhook: " + ex.getMessage());
