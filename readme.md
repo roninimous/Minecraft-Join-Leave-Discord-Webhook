@@ -54,6 +54,10 @@ After first run, a config file is generated at: plugins/JoinLeaveWebhook/config.
 | `embed_color_leave` | int | `16711680` | Embed color (decimal RGB, e.g. `16711680` = `0xFF0000`) |
 | `embed_color_death` | int | `0` | Embed color (decimal RGB, e.g. `0` = `0x000000`) |
 | `embed_color_leave` | int | `255` | Embed color (decimal RGB, e.g. `16711680` = `0x0000FF`) |
+| `suppress_notifications_join` | boolean | `false` | Send join messages silently (no push/desktop notification) |
+| `suppress_notifications_leave` | boolean | `false` | Send leave messages silently (no push/desktop notification) |
+| `suppress_notifications_death` | boolean | `false` | Send death messages silently (no push/desktop notification) |
+| `suppress_notifications_advancement` | boolean | `false` | Send advancement messages silently (no push/desktop notification) |
 | `events.on_join` | boolean | `true` | Toggle join events |
 | `events.on_leave` | boolean | `true` | Toggle leave events |
 | `events.on_death` | boolean | `true` | Toggle death events |

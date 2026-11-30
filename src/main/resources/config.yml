@@ -23,6 +23,12 @@ embed_color_leave: 16711680
 embed_color_death: 0
 embed_color_advancement: 255
 
+# If true, the message is sent silently (no push/desktop notification)
+suppress_notifications_join: false
+suppress_notifications_leave: false
+suppress_notifications_death: false
+suppress_notifications_advancement: false
+
 # === Event toggles (enable/disable) ===
 events:
   on_join: true

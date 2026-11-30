@@ -5,6 +5,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.util.Objects;
 
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -21,6 +22,7 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 public class JoinLeaveWebhook extends JavaPlugin implements Listener {
 
 	private HttpClient http;
+	
 	private String webhookUrl;
 	private String joinTemplate;
 	private String leaveTemplate;
@@ -38,6 +40,12 @@ public class JoinLeaveWebhook extends JavaPlugin implements Listener {
 	private int embedColorLeave;
 	private int embedColorDeath;
 	private int embedColorAdvancement;
+
+	// Notification toggles
+	private boolean suppressNotificationsJoin;
+	private boolean suppressNotificationsLeave;
+	private boolean suppressNotificationsDeath;
+	private boolean suppressNotificationsAdvancement;
 
 	// Event toggles
 	private boolean evJoin;
@@ -71,6 +79,12 @@ public class JoinLeaveWebhook extends JavaPlugin implements Listener {
 		embedColorDeath = cfg.getInt("embed_color_death", 0x000000);
 		embedColorAdvancement = cfg.getInt("embed_color_advancement", 0x0000FF);
 
+		// Notification toggles
+		suppressNotificationsJoin = cfg.getBoolean("suppress_notifications_join", false);
+		suppressNotificationsLeave = cfg.getBoolean("suppress_notifications_leave", false);
+		suppressNotificationsDeath = cfg.getBoolean("suppress_notifications_death", false);
+		suppressNotificationsAdvancement = cfg.getBoolean("suppress_notifications_advancement", false);
+
 		// Event toggles
 		evJoin = cfg.getBoolean("events.on_join", true);
 		evLeave = cfg.getBoolean("events.on_leave", true);
@@ -97,7 +111,8 @@ public class JoinLeaveWebhook extends JavaPlugin implements Listener {
 		String name = e.getPlayer().getName();
 		String uuid = e.getPlayer().getUniqueId().toString();
 		String content = format(joinTemplate, name, uuid);
-		post(buildPayload(embedTitleJoin, content, embedColorJoin, name, uuid));
+		post(payloadFor(name, uuid).title(embedTitleJoin).content(content).color(embedColorJoin).suppressNotifications(suppressNotificationsJoin)
+				.build());
 	}
 
 	@EventHandler
@@ -107,7 +122,8 @@ public class JoinLeaveWebhook extends JavaPlugin implements Listener {
 		String name = e.getPlayer().getName();
 		String uuid = e.getPlayer().getUniqueId().toString();
 		String content = format(leaveTemplate, name, uuid);
-		post(buildPayload(embedTitleLeave, content, embedColorLeave, name, uuid));
+		post(payloadFor(name, uuid).title(embedTitleLeave).content(content).color(embedColorLeave).suppressNotifications(suppressNotificationsLeave)
+				.build());
 	}
 
 	@EventHandler
@@ -128,7 +144,8 @@ public class JoinLeaveWebhook extends JavaPlugin implements Listener {
 		msg = msg.replace(name, format(deathMessagePlayer, name, uuid));
 		msg = escapeDiscordMentions(deathMessagePrefix + msg);
 		if (msg != null && !msg.isBlank()) {
-			post(buildPayload(embedTitleDeath, msg, embedColorDeath, name, uuid));
+			post(payloadFor(name, uuid).title(embedTitleDeath).content(msg).color(embedColorDeath).suppressNotifications(suppressNotificationsDeath)
+					.build());
 		}
 	}
 
@@ -147,7 +164,8 @@ public class JoinLeaveWebhook extends JavaPlugin implements Listener {
 		String name = e.getPlayer().getName();
 		String uuid = e.getPlayer().getUniqueId().toString();
 		String content = format(advancementTemplate, name, uuid, title);
-		post(buildPayload(embedTitleAdvancement, content, embedColorAdvancement, name, uuid));
+		post(payloadFor(name, uuid).title(embedTitleAdvancement).content(content).color(embedColorAdvancement).suppressNotifications(suppressNotificationsAdvancement)
+				.build());
 	}
 
 	private String format(String template, String name, String uuid, String content) {
@@ -158,41 +176,9 @@ public class JoinLeaveWebhook extends JavaPlugin implements Listener {
 		return template.replace("{player}", name).replace("{uuid}", uuid);
 	}
 	
-	private String buildPayload(String title, String content, int color, String name, String uuid) {
-		String username = escapeJson(nullToEmpty(webhookUsername));
-		String avatar = escapeJson(nullToEmpty(webhookAvatar));
-		content = escapeJson(content);
-
-		username = format(username, name, uuid);
-		avatar = format(avatar, name, uuid);
-		if (!useEmbed) {
-			StringBuilder sb = new StringBuilder();
-			sb.append("{\"content\":\"").append(content).append("\"");
-			if (!username.isBlank())
-				sb.append(",\"username\":\"").append(username).append("\"");
-			if (!avatar.isBlank())
-				sb.append(",\"avatar_url\":\"").append(avatar).append("\"");
-			sb.append("}");
-			return sb.toString();
-		}
-
-		StringBuilder sb = new StringBuilder();
-		sb.append("{");
-		if (!username.isBlank())
-			sb.append("\"username\":\"").append(username).append("\",");
-		if (!avatar.isBlank())
-			sb.append("\"avatar_url\":\"").append(avatar).append("\",");
-		sb.append("\"embeds\":[{").append("\"title\":\"").append(title).append("\",").append("\"description\":\"").append(content).append("\",")
-				.append("\"color\":").append(color).append("}]").append("}");
-		return sb.toString();
-	}
-
-	private String escapeJson(String s) {
-		return s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r");
-	}
-
-	private String nullToEmpty(String s) {
-		return (s == null) ? "" : s;
+	private PayloadBuilder payloadFor(String name, String uuid) {
+		return new PayloadBuilder().username(format(Objects.requireNonNullElse(webhookUsername, ""), name, uuid))
+				.avatarUrl(format(Objects.requireNonNullElse(webhookAvatar, ""), name, uuid)).embed(useEmbed);
 	}
 
 	private void post(String json) {
